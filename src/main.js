@@ -1,26 +1,27 @@
+import { STUDIO_STEPS } from './github.js';
 import {
-  CURATED_PROJECTS,
-  detectUserOS,
-  fetchLatestRelease,
-  fetchRepo,
-  searchGitHubRepos,
-} from './github.js';
-import { initLivingMotion } from './motion.js';
+  bindMagneticPills,
+  initNavDynamics,
+  initPinnedCanvasScroll,
+  initScrollChoreography,
+  populateVistaRidgesAndImages,
+  prefersReducedMotion,
+} from './motion.js';
 import {
-  closeXRayDrawer,
-  openXRayDrawer,
-  renderBrowseView,
-  renderHomeView,
-  renderLegalView,
-  renderSavedView,
-  renderSoftwareDetailView,
-  renderWorkbenchDock,
+  createAxeroModal,
+  createStudioController,
+  initHeroChat,
+  initQuotesSection,
+  renderLogosMarquee,
+  renderStatsSection,
+  renderWayHeading,
+  initReleasePlayer,
 } from './ui.js';
 
-const STORAGE_IDS_KEY = 'axero-saved';
-const STORAGE_META_KEY = 'axero-saved-meta';
+const STORAGE_IDS = 'axero-saved';
+const STORAGE_META = 'axero-saved-repos';
 
-function readStorage(key, fallback) {
+function readJSON(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : fallback;
@@ -29,340 +30,148 @@ function readStorage(key, fallback) {
   }
 }
 
-function writeStorage(key, value) {
+function writeJSON(key, val) {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    localStorage.setItem(key, JSON.stringify(val));
   } catch {
-    // Storage may be disabled in private browsing
+    // Ignore storage quota / private browsing errors
   }
 }
 
 const state = {
-  route: window.location.hash.slice(1) || '/',
-  curated: [...CURATED_PROJECTS],
-  spotlightList: CURATED_PROJECTS.slice(0, 4),
-  spotlightIndex: 0,
-  osLens: detectUserOS(),
-  category: 'All software',
-  query: '',
-  sort: 'Curated',
-  listView: false,
-  remoteRepos: null,
-  statusMessage: 'Curated picks · Live GitHub stats refresh automatically',
-  savedIds: readStorage(STORAGE_IDS_KEY, []),
-  savedMeta: readStorage(STORAGE_META_KEY, {}),
-  detailRepo: null,
-  detailPlatform: null,
-  detailError: false,
-  detailRelease: { status: 'loading', release: null, assets: [] },
+  savedIds: readJSON(STORAGE_IDS, []),
+  savedMeta: readJSON(STORAGE_META, {}),
 };
 
-let searchTimer = null;
-let searchAbort = null;
-let detailAbort = null;
-let xrayAbort = null;
+function syncSavedCount() {
+  const badge = document.getElementById('nav-saved-count');
+  if (badge) {
+    badge.textContent = String(state.savedIds.length).padStart(2, '0');
+  }
+}
 
-function syncHeaderControls() {
-  const path = state.route.split('?')[0];
-  document.querySelectorAll('.nav-pill[data-route]').forEach((link) => {
-    const active = link.dataset.route === path;
-    link.classList.toggle('is-active', active);
-    if (active) link.setAttribute('aria-current', 'page');
-    else link.removeAttribute('aria-current');
+function toggleSave(repo) {
+  const exists = state.savedIds.includes(repo.full_name);
+  if (exists) {
+    state.savedIds = state.savedIds.filter((id) => id !== repo.full_name);
+    delete state.savedMeta[repo.full_name];
+  } else {
+    state.savedIds = [...state.savedIds, repo.full_name];
+    state.savedMeta[repo.full_name] = repo;
+  }
+  writeJSON(STORAGE_IDS, state.savedIds);
+  writeJSON(STORAGE_META, state.savedMeta);
+  syncSavedCount();
+}
+
+function smoothScrollToSection(hash) {
+  if (!hash || !hash.startsWith('#')) return;
+  const key = hash.slice(1);
+  const el = document.querySelector(`[data-sec="${key}"]`);
+  if (!el) return;
+  el.scrollIntoView({
+    behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+    block: 'start',
   });
-
-  document.querySelectorAll('.os-chip[data-os]').forEach((chip) => {
-    const active = chip.dataset.os === state.osLens;
-    chip.classList.toggle('is-active', active);
-    chip.setAttribute('aria-pressed', String(active));
-  });
-
-  renderWorkbenchDock(state);
-}
-
-function getVisibleRepos() {
-  const base = state.remoteRepos || state.curated;
-  let filtered = base.filter((repo) => {
-    const matchesCat =
-      state.category === 'All software' ||
-      repo.topics?.some((t) => {
-        const tl = t.toLowerCase();
-        return (
-          tl === state.category.toLowerCase() ||
-          (state.category === 'AI & ML' && tl.includes('machine-learning')) ||
-          (state.category === 'Developer tools' && tl.includes('developer'))
-        );
-      });
-
-    const matchesQuery =
-      Boolean(state.remoteRepos) ||
-      `${repo.name} ${repo.description || ''} ${repo.language || ''}`
-        .toLowerCase()
-        .includes(state.query.toLowerCase());
-
-    return matchesCat && matchesQuery;
-  });
-
-  if (state.sort === 'Most starred') {
-    filtered = [...filtered].sort((a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0));
-  } else if (state.sort === 'Name A–Z') {
-    filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
-  }
-  return filtered;
-}
-
-function getSavedRepos() {
-  return state.savedIds
-    .map(
-      (fullName) =>
-        state.curated.find((r) => r.full_name === fullName) ||
-        state.remoteRepos?.find((r) => r.full_name === fullName) ||
-        state.savedMeta[fullName]
-    )
-    .filter(Boolean);
-}
-
-const handlers = {
-  getVisibleRepos,
-  getSavedRepos,
-
-  onCycleSpotlight() {
-    state.spotlightIndex = (state.spotlightIndex + 1) % state.spotlightList.length;
-    renderCurrentRoute();
-  },
-
-  onSelectSpotlight(index) {
-    state.spotlightIndex = index;
-    renderCurrentRoute();
-  },
-
-  onToggleSave(repo) {
-    const exists = state.savedIds.includes(repo.full_name);
-    if (exists) {
-      state.savedIds = state.savedIds.filter((id) => id !== repo.full_name);
-    } else {
-      state.savedIds = [...state.savedIds, repo.full_name];
-      state.savedMeta[repo.full_name] = repo;
-    }
-    writeStorage(STORAGE_IDS_KEY, state.savedIds);
-    writeStorage(STORAGE_META_KEY, state.savedMeta);
-    syncHeaderControls();
-    renderCurrentRoute();
-  },
-
-  onClearSaved() {
-    state.savedIds = [];
-    state.savedMeta = {};
-    writeStorage(STORAGE_IDS_KEY, []);
-    writeStorage(STORAGE_META_KEY, {});
-    syncHeaderControls();
-    renderCurrentRoute();
-  },
-
-  onOpenXRay(fullName) {
-    if (xrayAbort) xrayAbort.abort();
-    xrayAbort = new AbortController();
-    openXRayDrawer(fullName, state, xrayAbort.signal);
-  },
-
-  onSearchChange(nextQuery) {
-    state.query = nextQuery;
-    clearTimeout(searchTimer);
-    if (searchAbort) searchAbort.abort();
-
-    if (!nextQuery.trim()) {
-      state.remoteRepos = null;
-      state.statusMessage = 'Curated picks · Live GitHub stats refresh automatically';
-      renderCurrentRoute();
-      return;
-    }
-
-    state.statusMessage = 'Searching GitHub Public API…';
-    const statusEl = document.getElementById('browse-status-text');
-    if (statusEl) statusEl.textContent = state.statusMessage;
-
-    searchTimer = setTimeout(async () => {
-      searchAbort = new AbortController();
-      try {
-        const data = await searchGitHubRepos(nextQuery, searchAbort.signal);
-        state.remoteRepos = data.items || [];
-        state.statusMessage = `${(data.total_count || 0).toLocaleString()} repositories found on GitHub`;
-      } catch (err) {
-        if (err.name === 'AbortError') return;
-        state.remoteRepos = null;
-        state.statusMessage = 'GitHub rate-limited or offline · Showing matching curated picks';
-      }
-      renderCurrentRoute();
-    }, 450);
-  },
-
-  onCategoryChange(cat) {
-    state.category = cat;
-    renderCurrentRoute();
-  },
-
-  onSortChange(nextSort) {
-    state.sort = nextSort;
-    renderCurrentRoute();
-  },
-
-  onToggleLayout(isList) {
-    state.listView = isList;
-    renderCurrentRoute();
-  },
-
-  onResetFilters() {
-    state.category = 'All software';
-    state.query = '';
-    state.remoteRepos = null;
-    state.statusMessage = 'Curated picks · Live GitHub stats refresh automatically';
-    renderCurrentRoute();
-  },
-
-  onSwitchDetailOS(os) {
-    state.detailPlatform = os;
-    renderCurrentRoute();
-  },
-
-  onRetryRelease() {
-    if (state.detailRepo) {
-      loadSoftwareRoute(state.detailRepo.full_name, true);
-    }
-  },
-};
-
-async function loadSoftwareRoute(fullName, forceReleaseRetry = false) {
-  const root = document.getElementById('view-root');
-  if (!root) return;
-
-  if (detailAbort) detailAbort.abort();
-  detailAbort = new AbortController();
-
-  const localFallback =
-    state.curated.find((r) => r.full_name === fullName) ||
-    state.remoteRepos?.find((r) => r.full_name === fullName) ||
-    state.savedMeta[fullName] ||
-    null;
-
-  state.detailRepo = localFallback;
-  state.detailError = false;
-  state.detailRelease = { status: 'loading', release: null, assets: [] };
-  renderSoftwareDetailView(root, state, state.detailRepo, state.detailRelease, handlers);
-
-  try {
-    const [repoData, releaseData] = await Promise.all([
-      fetchRepo(fullName, detailAbort.signal),
-      fetchLatestRelease(fullName, detailAbort.signal),
-    ]);
-    state.detailRepo = repoData;
-    state.detailRelease = releaseData;
-    document.title = `${repoData.name} — Axero`;
-    renderSoftwareDetailView(root, state, state.detailRepo, state.detailRelease, handlers);
-  } catch (err) {
-    if (err.name === 'AbortError') return;
-    if (!state.detailRepo) state.detailError = true;
-    state.detailRelease = forceReleaseRetry
-      ? { status: 'error', release: null, assets: [] }
-      : { status: 'error', release: null, assets: [] };
-    renderSoftwareDetailView(root, state, state.detailRepo, state.detailRelease, handlers);
-  }
-}
-
-function renderCurrentRoute() {
-  const root = document.getElementById('view-root');
-  if (!root) return;
-
-  const path = state.route.split('?')[0];
-  syncHeaderControls();
-
-  if (path.startsWith('/software/')) {
-    const fullName = decodeURIComponent(path.slice('/software/'.length));
-    if (state.detailRepo?.full_name === fullName && state.detailRelease.status !== 'loading') {
-      renderSoftwareDetailView(root, state, state.detailRepo, state.detailRelease, handlers);
-    } else {
-      loadSoftwareRoute(fullName);
-    }
-    return;
-  }
-
-  if (path === '/browse') {
-    document.title = 'Discover open-source software — Axero';
-    renderBrowseView(root, state, handlers);
-    return;
-  }
-
-  if (path === '/saved') {
-    document.title = 'Saved Workbench — Axero';
-    renderSavedView(root, state, handlers);
-    return;
-  }
-
-  if (path === '/terms' || path === '/privacy') {
-    document.title = `${path === '/terms' ? 'Terms of use' : 'Privacy policy'} — Axero`;
-    renderLegalView(root, path.slice(1), state.savedIds.length, handlers);
-    return;
-  }
-
-  document.title = 'Axero — Open-source software, without closed doors';
-  renderHomeView(root, state, handlers);
-}
-
-async function refreshHeroSpotlightStats() {
-  try {
-    const fresh = await fetchRepo('supabase/supabase');
-    state.spotlightList = state.spotlightList.map((item) =>
-      item.full_name === fresh.full_name ? { ...item, ...fresh, topics: item.topics } : item
-    );
-    state.curated = state.curated.map((item) =>
-      item.full_name === fresh.full_name ? { ...item, ...fresh, topics: item.topics } : item
-    );
-    if ((state.route.split('?')[0] || '/') === '/') {
-      renderCurrentRoute();
-    }
-  } catch {
-    // Keep curated fallback silently if rate-limited
-  }
 }
 
 function boot() {
   const yearEl = document.getElementById('footer-year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  document.querySelectorAll('.os-chip[data-os]').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      state.osLens = chip.dataset.os;
-      if (state.osLens !== 'All') {
-        state.detailPlatform = state.osLens;
-      }
-      syncHeaderControls();
-      renderCurrentRoute();
+  syncSavedCount();
+  populateVistaRidgesAndImages();
+  renderWayHeading();
+  renderStatsSection();
+  initQuotesSection();
+  initNavDynamics();
+
+  const modal = createAxeroModal(state, toggleSave);
+
+  renderLogosMarquee((fullName) => modal.openRepo(fullName));
+  initHeroChat((fullName) => modal.openRepo(fullName));
+  initReleasePlayer(() => modal.openRepo('localsend/localsend'));
+
+  const studioCtrl = createStudioController(
+    (fullName) => modal.openRepo(fullName),
+    () => modal.openLibrary()
+  );
+  const pinCtrl = initPinnedCanvasScroll(STUDIO_STEPS.length, (idx) => {
+    studioCtrl.setActiveStep(idx);
+  });
+  studioCtrl.setJumpHandler((idx) => pinCtrl.jumpToStep(idx));
+
+  const rootEl = document.getElementById('cnl-root');
+  initScrollChoreography(rootEl);
+  bindMagneticPills(rootEl);
+
+  // Navigation scrolling & mobile sheet
+  const sheet = document.getElementById('cnl-mobile-sheet');
+  const burger = document.getElementById('nav-burger-btn');
+  const sheetClose = document.getElementById('sheet-close-btn');
+
+  function closeSheet() {
+    if (sheet) sheet.hidden = true;
+    burger?.setAttribute('aria-expanded', 'false');
+  }
+
+  burger?.addEventListener('click', () => {
+    if (sheet) sheet.hidden = false;
+    burger.setAttribute('aria-expanded', 'true');
+  });
+  sheetClose?.addEventListener('click', closeSheet);
+
+  document.querySelectorAll('[data-nav]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeSheet();
+      smoothScrollToSection(link.getAttribute('data-nav'));
     });
   });
 
-  document.getElementById('dock-open-btn')?.addEventListener('click', () => {
-    window.location.hash = '/saved';
+  // Modal Triggers
+  document.getElementById('nav-action-btn')?.addEventListener('click', () => modal.openLibrary());
+  document.getElementById('hero-primary-btn')?.addEventListener('click', () => modal.openLibrary());
+  document.getElementById('cta-open-modal-btn')?.addEventListener('click', () => modal.openLibrary());
+  document.getElementById('footer-open-lib')?.addEventListener('click', () => modal.openLibrary());
+  document.getElementById('sheet-action-btn')?.addEventListener('click', () => {
+    closeSheet();
+    modal.openLibrary();
   });
 
-  document.getElementById('xray-close-btn')?.addEventListener('click', closeXRayDrawer);
-  document.getElementById('xray-backdrop')?.addEventListener('click', closeXRayDrawer);
-  document.getElementById('xray-drawer')?.addEventListener('click', (e) => {
-    if (e.target.closest('[data-close-on-nav]')) closeXRayDrawer();
+  document.getElementById('nav-saved-btn')?.addEventListener('click', () => modal.openSaved());
+  document.getElementById('footer-saved-btn')?.addEventListener('click', () => modal.openSaved());
+  document.getElementById('sheet-saved-btn')?.addEventListener('click', () => {
+    closeSheet();
+    modal.openSaved();
   });
 
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeXRayDrawer();
+  document.getElementById('footer-terms-btn')?.addEventListener('click', () => modal.openLegal('terms'));
+  document.getElementById('bottom-terms-btn')?.addEventListener('click', () => modal.openLegal('terms'));
+  document.getElementById('footer-privacy-btn')?.addEventListener('click', () => modal.openLegal('privacy'));
+  document.getElementById('bottom-privacy-btn')?.addEventListener('click', () => modal.openLegal('privacy'));
+
+  document.querySelectorAll('[data-quick-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => modal.openLibrary('', btn.dataset.quickCat));
   });
 
-  window.addEventListener('hashchange', () => {
-    closeXRayDrawer();
-    state.route = window.location.hash.slice(1) || '/';
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    renderCurrentRoute();
+  // Night-sky CTA search form
+  const ctaForm = document.getElementById('cta-search-form');
+  const ctaInput = document.getElementById('cnl-cta-query');
+  ctaForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = ctaInput?.value.trim() || '';
+    if (!val) {
+      ctaForm.classList.add('is-error');
+      setTimeout(() => ctaForm.classList.remove('is-error'), 450);
+      return;
+    }
+    modal.openLibrary(val);
   });
-
-  renderCurrentRoute();
-  initLivingMotion();
-  refreshHeroSpotlightStats();
 }
 
-boot();
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
