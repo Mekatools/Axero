@@ -5,157 +5,473 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Axero — Discover exceptional open-source alternatives hosted on GitHub. Live repository stats and direct official releases."
+      content="Axero — Discover exceptional open-source software hosted on GitHub. Live repository stats and direct official releases."
     />
-    <title>Open-source software, without closed doors — Axero</title>
+    <title>Axero — Open-source software for everyone</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#view-root">Skip to content</a>
-
-    <!-- Living Slate-Blue Ambient Canvas -->
-    <canvas id="atelier-field" aria-hidden="true"></canvas>
-
-    <!-- Exact Axero Sticky Frosted Header -->
-    <header class="axero-header">
-      <div class="axero-header-inner">
-        <a href="#/" class="axero-brand" aria-label="Axero home">
-          <svg class="axero-brand-mark" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+    <div
+      id="cnl-root"
+      class="cnl-root"
+      data-scheme="auto"
+      style="--cnl-day:#f7f7f5;--cnl-night-bg:#0c0d0d;--cnl-accent:#e4572e;--cnl-agent:#2a6ee0;"
+    >
+      <!-- Sticky Nav -->
+      <header class="cnl-nav" id="cnl-nav">
+        <a class="cnl-brand" href="#top" data-nav="#top" aria-label="Axero, home">
+          <svg class="cnl-svg" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
             <path d="m16 1 15 29H20l-4-9-4 9H1L16 1Zm0 9-3 7h6l-3-7Z" />
           </svg>
-          <span class="axero-brand-text">axero<span class="axero-reg">®</span></span>
+          <span>axero</span>
         </a>
 
-        <nav class="axero-nav" aria-label="Main navigation">
-          <a href="#/" class="axero-nav-link" data-route="/">Home</a>
-          <a href="#/browse" class="axero-nav-link" data-route="/browse">Software</a>
-          <a href="#/saved" class="axero-nav-link" data-route="/saved">
-            Saved <span class="axero-nav-count" id="header-saved-count">00</span>
-          </a>
+        <nav class="cnl-links" id="cnl-links" aria-label="Main">
+          <a class="cnl-link" href="#demo" data-nav="#demo">Releases</a>
+          <a class="cnl-link" href="#product" data-nav="#product">Studio</a>
+          <a class="cnl-link" href="#customers" data-nav="#customers">Projects</a>
+          <a class="cnl-link" href="#company" data-nav="#company">About</a>
         </nav>
 
-        <a
-          href="https://github.com/topics/open-source"
-          target="_blank"
-          rel="noreferrer"
-          class="axero-github-pill"
-        >
-          <svg class="axero-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 19c-4 1-4-2-6-2m12 5v-4a3.5 3.5 0 0 0-1-2.7c3.3-.4 6.8-1.6 6.8-7.3A5.7 5.7 0 0 0 19.3 4c.2-1 .1-2-.4-3 0 0-1.2-.4-3.9 1.5a13.5 13.5 0 0 0-7 0C5.3.6 4.1 1 4.1 1c-.5 1-.6 2-.4 3A5.7 5.7 0 0 0 2.2 8c0 5.7 3.5 6.9 6.8 7.3A3.5 3.5 0 0 0 8 18v4" />
-          </svg>
-          <span class="hide-sm">Built on open source</span>
-          <svg class="axero-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 18 18 6M6 6h12v12" />
-          </svg>
-        </a>
-      </div>
-    </header>
-
-    <nav aria-label="Mobile navigation" class="axero-mobile-nav">
-      <a href="#/" class="axero-mobile-link" data-route="/">Home</a>
-      <a href="#/browse" class="axero-mobile-link" data-route="/browse">Software</a>
-      <a href="#/saved" class="axero-mobile-link" data-route="/saved">Saved</a>
-    </nav>
-
-    <!-- Main Dynamic Container -->
-    <main id="view-root" class="axero-main" tabindex="-1">
-      <section class="axero-hero">
-        <div class="axero-hero-left">
-          <div class="axero-kicker">
-            <span class="axero-kicker-dot" aria-hidden="true"></span>
-            <span>Independently built. Open to everyone.</span>
-          </div>
-
-          <h1 class="axero-h1">
-            Great software.<br />
-            <span class="axero-h1-serif">No closed doors.</span>
-          </h1>
-
-          <p class="axero-hero-desc">
-            Discover exceptional open-source alternatives. Built by people who believe the best tools belong to everyone.
-          </p>
-
-          <a href="#/browse" class="axero-cta-btn">
-            <span>Find your next tool</span>
-            <svg class="axero-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M6 18 18 6M6 6h12v12" />
+        <div class="cnl-nav-end">
+          <button type="button" class="cnl-signin" id="nav-saved-btn">
+            Saved (<span id="nav-saved-count">00</span>)
+          </button>
+          <button type="button" class="cnl-pill" id="nav-action-btn" data-magnetic="">
+            <span class="cnl-roll" data-t="Find software"><span>Find software</span></span>
+          </button>
+          <button type="button" class="cnl-burger" id="nav-burger-btn" aria-label="Open menu" aria-expanded="false">
+            <svg class="cnl-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9h16M4 15h16" />
             </svg>
-          </a>
+          </button>
+        </div>
 
-          <div class="axero-builders">
-            <span class="axero-avatars" aria-hidden="true">
-              <span class="axero-avatar alt">JD</span>
-              <span class="axero-avatar">MK</span>
-              <span class="axero-avatar alt">AL</span>
-              <span class="axero-avatar">RS</span>
+        <div class="cnl-sheet" id="cnl-mobile-sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden>
+          <div class="cnl-sheet-top">
+            <span class="cnl-brand">
+              <svg class="cnl-svg" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path d="m16 1 15 29H20l-4-9-4 9H1L16 1Zm0 9-3 7h6l-3-7Z" />
+              </svg>
+              <span>axero</span>
             </span>
-            <span>For the builders. By the builders.</span>
+            <button type="button" class="cnl-burger" id="sheet-close-btn" aria-label="Close menu">
+              <svg class="cnl-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <div class="cnl-sheet-links">
+            <a href="#demo" data-nav="#demo" style="animation-delay:60ms">Releases</a>
+            <a href="#product" data-nav="#product" style="animation-delay:110ms">Studio</a>
+            <a href="#customers" data-nav="#customers" style="animation-delay:160ms">Projects</a>
+            <a href="#company" data-nav="#company" style="animation-delay:210ms">About</a>
+          </div>
+          <div class="cnl-sheet-end">
+            <button type="button" class="cnl-pill is-lg" id="sheet-action-btn">
+              <span class="cnl-roll" data-t="Find software"><span>Find software</span></span>
+            </button>
+            <button type="button" class="cnl-signin" id="sheet-saved-btn" style="display:inline">
+              Saved
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <!-- Hero -->
+        <section class="cnl-hero" data-sec="top">
+          <div class="cnl-hero-copy">
+            <a class="cnl-badge" data-intro="" href="#product" data-nav="#product">
+              <span class="cnl-badge-dot" aria-hidden="true"></span>
+              <span>Powered by the GitHub Public API</span>
+              <svg class="cnl-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 6 6 6-6 6" />
+              </svg>
+            </a>
+
+            <h1 class="cnl-title" aria-label="Great software. Open to everyone.">
+              <span class="cnl-line" aria-hidden="true"><span class="cnl-line-in" data-line="">Great software.</span></span>
+              <span class="cnl-line" aria-hidden="true"><span class="cnl-line-in" data-line="">Open to everyone.</span></span>
+            </h1>
+
+            <p class="cnl-sub" data-intro="">
+              Discover creator-owned open-source alternatives with live GitHub metadata, license clarity, and direct official downloads.
+            </p>
+
+            <div class="cnl-hero-cta" data-intro="">
+              <button type="button" class="cnl-pill" id="hero-primary-btn" data-magnetic="">
+                <span class="cnl-roll" data-t="Find software"><span>Find software</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cnl-hero-stage" data-hero-stage="">
+            <div class="cnl-vista cnl-hero-vista" style="height:clamp(460px, calc(100svh * 0.66), 860px)">
+              <div class="cnl-vista-media" data-vista-media="">
+                <div class="cnl-vista-drift" data-vista-drift="">
+                  <svg class="cnl-ridges" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="cnl-g-hero" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#c9d3dc" />
+                        <stop offset="0.7" stop-color="#e7d9cc" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="1600" height="900" fill="url(#cnl-g-hero)" />
+                    <path class="ridge-p1" fill="#a9b8b4" opacity="0.75" />
+                    <path class="ridge-p2" fill="#86998f" opacity="0.85" />
+                    <path class="ridge-p3" fill="#5f776c" />
+                    <path class="ridge-p4" fill="#3c5148" />
+                  </svg>
+                  <img
+                    class="cnl-img"
+                    src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&q=72&w=2400"
+                    alt=""
+                    decoding="async"
+                    loading="eager"
+                    data-ok="false"
+                  />
+                </div>
+              </div>
+              <div class="cnl-vista-shade" aria-hidden="true"></div>
+
+              <div class="cnl-chat" id="hero-chat" data-chat="">
+                <p class="cnl-live" aria-label="Open-source repositories live">
+                  <b id="hero-live-count">1,284</b> repos live
+                </p>
+
+                <div class="cnl-b cnl-b-alert" id="hero-alert-box" data-depth="1.4">
+                  <span class="cnl-b-dot" aria-hidden="true"></span>
+                  <p id="hero-alert-text">Need an open-source backend without vendor lock-in.</p>
+                </div>
+
+                <div class="cnl-b cnl-b-agent" id="hero-agent-box" data-depth="0.8">
+                  <div class="cnl-typing" id="hero-typing" aria-hidden="true">
+                    <i></i><i></i><i></i>
+                  </div>
+                  <div class="cnl-b-in" id="hero-agent-body">
+                    <span class="cnl-b-dot" aria-hidden="true"></span>
+                    <div>
+                      <p class="cnl-b-text" id="hero-reply-text"></p>
+                      <button type="button" class="cnl-b-link" id="hero-reply-link" data-link="">Inspect releases</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="cnl-voice" id="hero-voice-box" data-depth="0.4">
+                  <span class="cnl-eq" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i>
+                  </span>
+                  <span id="hero-voice-text"></span>
+                </div>
+
+                <p class="cnl-powered">
+                  Powered by
+                  <svg class="cnl-svg" width="14" height="14" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                    <path d="m16 1 15 29H20l-4-9-4 9H1L16 1Zm0 9-3 7h6l-3-7Z" />
+                  </svg>
+                  <b>axero</b>
+                </p>
+
+                <div class="cnl-scenes" id="hero-scenes" role="group" aria-label="Featured scenarios"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Logos Marquee -->
+        <section class="cnl-logos" data-sec="customers" aria-label="Featured open-source projects">
+          <p class="cnl-logos-label" data-reveal="">
+            Curated open-source software built in the open by creators worldwide
+          </p>
+          <div class="cnl-marquee" data-reveal="">
+            <ul class="cnl-track" id="logos-track"></ul>
+          </div>
+        </section>
+
+        <!-- Way Heading -->
+        <section class="cnl-way">
+          <p class="cnl-kicker" data-reveal="">The open-source way</p>
+          <h2 class="cnl-h2" data-scrub="" id="way-heading"></h2>
+        </section>
+
+        <!-- Pinned Axero Studio (Canvas) -->
+        <section class="cnl-canvas" id="cnl-canvas-sec" data-sec="product">
+          <div class="cnl-canvas-pin" id="cnl-canvas-pin">
+            <div class="cnl-canvas-copy">
+              <div class="cnl-canvas-name" data-reveal="">
+                <span class="cnl-orb" aria-hidden="true"></span>
+                <h3>Axero Studio</h3>
+              </div>
+              <p class="cnl-canvas-text" data-reveal="">
+                Axero Studio lets you search GitHub repositories live, check licenses, scan official releases, and save your stack in seconds.
+              </p>
+              <ol class="cnl-steps" id="canvas-steps" data-reveal=""></ol>
+            </div>
+
+            <div class="cnl-vista cnl-canvas-vista">
+              <div class="cnl-vista-media" data-vista-media="">
+                <div class="cnl-vista-drift" data-vista-drift="">
+                  <svg class="cnl-ridges" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="cnl-g-canvas" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#c9d3dc" />
+                        <stop offset="0.7" stop-color="#e7d9cc" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="1600" height="900" fill="url(#cnl-g-canvas)" />
+                    <path class="ridge-p1" fill="#a9b8b4" opacity="0.75" />
+                    <path class="ridge-p2" fill="#86998f" opacity="0.85" />
+                    <path class="ridge-p3" fill="#5f776c" />
+                    <path class="ridge-p4" fill="#3c5148" />
+                  </svg>
+                  <img
+                    class="cnl-img"
+                    src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&q=72&w=2000"
+                    alt=""
+                    decoding="async"
+                    loading="lazy"
+                    data-ok="false"
+                  />
+                </div>
+              </div>
+              <div class="cnl-vista-shade" aria-hidden="true"></div>
+
+              <div class="cnl-app" id="cnl-studio-app" role="region" aria-label="Axero Studio">
+                <div class="cnl-app-head">
+                  <span class="cnl-orb is-sm" aria-hidden="true"></span>
+                  <span class="cnl-app-title" id="studio-app-title">Search GitHub</span>
+                  <span class="cnl-app-step" id="studio-app-step">1/4</span>
+                </div>
+                <div class="cnl-app-body" id="studio-app-body"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive Release Walkthrough ("Listen in" Window) -->
+        <section class="cnl-call" data-sec="demo">
+          <div class="cnl-sec-head">
+            <p class="cnl-kicker" data-reveal="">Inspect live</p>
+            <h2 class="cnl-h2" data-reveal="">
+              <span>Transparency and speed,</span>
+              <span>on every release.</span>
+            </h2>
+            <p class="cnl-sec-text" data-reveal="">
+              Every listing links straight to the creator’s repository and latest GitHub Release—with clear licensing, provenance, and zero middleman installers.
+            </p>
+          </div>
+
+          <div class="cnl-vista cnl-call-vista">
+            <div class="cnl-vista-media" data-vista-media="">
+              <div class="cnl-vista-drift" data-vista-drift="">
+                <svg class="cnl-ridges" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="cnl-g-call" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#c9d3dc" />
+                      <stop offset="0.7" stop-color="#e7d9cc" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="1600" height="900" fill="url(#cnl-g-call)" />
+                  <path class="ridge-p1" fill="#a9b8b4" opacity="0.75" />
+                  <path class="ridge-p2" fill="#86998f" opacity="0.85" />
+                  <path class="ridge-p3" fill="#5f776c" />
+                  <path class="ridge-p4" fill="#3c5148" />
+                </svg>
+                <img
+                  class="cnl-img"
+                  src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&q=72&w=2200"
+                  alt=""
+                  decoding="async"
+                  loading="lazy"
+                  data-ok="false"
+                />
+              </div>
+            </div>
+            <div class="cnl-vista-shade" aria-hidden="true"></div>
+
+            <div class="cnl-call-in" id="release-player-box"></div>
+          </div>
+        </section>
+
+        <!-- Stats -->
+        <section class="cnl-stats" aria-label="Numbers">
+          <div class="cnl-stats-head">
+            <div>
+              <p class="cnl-kicker" data-reveal="">Zero lock-in</p>
+              <h2 class="cnl-h2" data-reveal="">Closed doors, retired.</h2>
+            </div>
+          </div>
+          <div class="cnl-stat-grid" id="stats-grid"></div>
+        </section>
+
+        <!-- Quotes -->
+        <section class="cnl-quotes" id="quotes-sec" aria-label="Community voices"></section>
+
+        <!-- Night-Sky CTA Window -->
+        <section class="cnl-cta" data-sec="talk">
+          <div class="cnl-vista cnl-cta-vista">
+            <div class="cnl-vista-media" data-vista-media="">
+              <div class="cnl-vista-drift" data-vista-drift="">
+                <svg class="cnl-ridges" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="cnl-g-cta" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#c9d3dc" />
+                      <stop offset="0.7" stop-color="#e7d9cc" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="1600" height="900" fill="url(#cnl-g-cta)" />
+                  <path class="ridge-p1" fill="#a9b8b4" opacity="0.75" />
+                  <path class="ridge-p2" fill="#86998f" opacity="0.85" />
+                  <path class="ridge-p3" fill="#5f776c" />
+                  <path class="ridge-p4" fill="#3c5148" />
+                </svg>
+                <img
+                  class="cnl-img"
+                  src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=72&w=2400"
+                  alt=""
+                  decoding="async"
+                  loading="lazy"
+                  data-ok="false"
+                />
+              </div>
+            </div>
+            <div class="cnl-vista-shade" aria-hidden="true"></div>
+
+            <div class="cnl-cta-in">
+              <p class="cnl-kicker" data-reveal="">Direct from GitHub</p>
+              <h2 class="cnl-h2" data-reveal="">
+                <span>Every release open.</span>
+                <span>Ready tonight.</span>
+              </h2>
+              <p class="cnl-sec-text" data-reveal="">
+                Search any open-source project on GitHub or jump straight to an owner/repo to download official builds.
+              </p>
+
+              <form class="cnl-form" id="cta-search-form" novalidate data-reveal="">
+                <label class="cnl-sr" for="cnl-cta-query">Search GitHub repository</label>
+                <input
+                  id="cnl-cta-query"
+                  type="text"
+                  placeholder="Try ollama, localsend, or supabase/supabase"
+                  autocomplete="off"
+                />
+                <button type="submit" class="cnl-pill is-light" data-magnetic="">
+                  <span class="cnl-roll" data-t="Find software"><span>Find software</span></span>
+                </button>
+              </form>
+
+              <p class="cnl-form-msg" id="cta-form-msg" aria-live="polite">
+                Want to browse curated picks?
+                <button type="button" id="cta-open-modal-btn" style="text-decoration:underline;text-underline-offset:3px">
+                  Open library
+                </button>
+              </p>
+
+              <ul class="cnl-assure">
+                <li>
+                  <svg class="cnl-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" />
+                  </svg>
+                  GitHub Public API
+                </li>
+                <li>
+                  <svg class="cnl-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" />
+                  </svg>
+                  Official Releases
+                </li>
+                <li>
+                  <svg class="cnl-svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z" />
+                  </svg>
+                  Zero Accounts
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="cnl-foot" data-sec="company">
+        <div class="cnl-foot-top">
+          <div class="cnl-foot-brand">
+            <span class="cnl-brand">
+              <svg class="cnl-svg" width="22" height="22" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+                <path d="m16 1 15 29H20l-4-9-4 9H1L16 1Zm0 9-3 7h6l-3-7Z" />
+              </svg>
+              <span>axero</span>
+            </span>
+            <p>An open-source software marketplace powered by GitHub. Every release transparent, every tool yours to build on.</p>
+            <span class="cnl-status">GitHub Public API connected</span>
+          </div>
+
+          <div class="cnl-foot-col">
+            <h4>Discover</h4>
+            <ul>
+              <li><a href="#product" data-nav="#product">Axero Studio</a></li>
+              <li><a href="#demo" data-nav="#demo">Live Releases</a></li>
+              <li><a href="#customers" data-nav="#customers">Featured Projects</a></li>
+              <li><button type="button" id="footer-open-lib">Search GitHub</button></li>
+            </ul>
+          </div>
+
+          <div class="cnl-foot-col">
+            <h4>Library</h4>
+            <ul>
+              <li><button type="button" data-quick-cat="Developer tools">Developer tools</button></li>
+              <li><button type="button" data-quick-cat="Design">Design</button></li>
+              <li><button type="button" data-quick-cat="AI & ML">AI &amp; ML</button></li>
+              <li><button type="button" data-quick-cat="Productivity">Productivity</button></li>
+            </ul>
+          </div>
+
+          <div class="cnl-foot-col">
+            <h4>Transparency</h4>
+            <ul>
+              <li><button type="button" id="footer-terms-btn">Terms of use</button></li>
+              <li><button type="button" id="footer-privacy-btn">Privacy policy</button></li>
+              <li><a href="https://github.com/topics/open-source" target="_blank" rel="noreferrer">GitHub Open Source</a></li>
+              <li><button type="button" id="footer-saved-btn">Saved Workbench</button></li>
+            </ul>
           </div>
         </div>
 
-        <div class="axero-hero-right" id="hero-spotlight-mount">
-          <div class="axero-spotlight-card">
-            <div class="axero-spotlight-top">
-              <span>In the spotlight</span>
-              <span>AXERO SELECTS</span>
-            </div>
-
-            <div class="axero-spotlight-stage" aria-hidden="true">
-              <div class="axero-layer-back-left"></div>
-              <div class="axero-layer-back-right"></div>
-              <div class="axero-layer-front">
-                <svg viewBox="0 0 80 80" class="axero-spotlight-svg">
-                  <path d="M43 5 14 45h24l-4 30 32-43H42Z" fill="currentColor" />
-                </svg>
-              </div>
-            </div>
-
-            <div class="axero-spotlight-head">
-              <div>
-                <h2>Supabase</h2>
-                <p>Your backend. Without the black box.</p>
-              </div>
-              <a href="#/software/supabase/supabase" class="axero-circle-btn" aria-label="Explore Supabase">
-                <svg class="axero-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M6 18 18 6M6 6h12v12" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Living Footer Band -->
-    <footer class="axero-footer-wrap">
-      <div class="axero-wave-strip">
-        <canvas id="commons-wave" aria-hidden="true"></canvas>
-      </div>
-      <div class="axero-footer">
-        <div class="axero-footer-brand">
-          <svg class="axero-brand-mark small" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
-            <path d="m16 1 15 29H20l-4-9-4 9H1L16 1Zm0 9-3 7h6l-3-7Z" />
-          </svg>
-          <span class="axero-footer-word">axero</span>
-          <span class="axero-footer-tag">An open door to open source.</span>
+        <div class="cnl-foot-word" aria-hidden="true">
+          <span data-foot-word="">axero</span>
         </div>
 
-        <nav aria-label="Legal" class="axero-footer-nav">
-          <a href="#/terms">Terms of use</a>
-          <a href="#/privacy">Privacy policy</a>
-        </nav>
+        <div class="cnl-foot-bottom">
+          <span>© <span id="footer-year"></span> Axero · Built for people who build in the open.</span>
+          <nav aria-label="Legal">
+            <button type="button" id="bottom-privacy-btn">Privacy</button>
+            <button type="button" id="bottom-terms-btn">Terms</button>
+          </nav>
+        </div>
+      </footer>
 
-        <span>© <span id="footer-year"></span> Axero</span>
+      <!-- Modal Dialog (GitHub Search / OS Release Downloader / Saved / Legal) -->
+      <div class="cnl-dialog" id="cnl-dialog" hidden>
+        <div class="cnl-dialog-box" id="cnl-dialog-box" role="dialog" aria-modal="true" aria-labelledby="cnl-dlg-t">
+          <button type="button" class="cnl-dialog-close" id="cnl-dialog-close" aria-label="Close">
+            <svg class="cnl-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+          </button>
+          <div id="cnl-dialog-content"></div>
+        </div>
       </div>
-    </footer>
+    </div>
 
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>
